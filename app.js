@@ -33,7 +33,7 @@ function papierek(c,baza,maska,p){ // p: środek i rozmiar przodu papierka
 }
 let krowaI,maskaI,krowkaI,sprite=plotno(1438,415);
 const KROWA={cx:680,cy:948,w:570,h:225},KROWKA={cx:730,cy:220,w:610,h:332};
-function rysuj(){papierek($('#krowa'),krowaI,maskaI,KROWA);papierek(sprite,krowkaI,krowkaI,KROWKA);przygotuj()}
+function rysuj(){papierek($('#krowa'),krowaI,maskaI,KROWA);papierek(sprite,krowkaI,krowkaI,KROWKA);przygotuj();const m=$('#k-krowka'),g=m.getContext('2d');g.imageSmoothingQuality='high';g.clearRect(0,0,900,260);g.drawImage(sprite,0,0,900,260)}
 Promise.all([obraz('img/krowa.webp'),obraz('img/maska.webp'),obraz('img/krowka.webp'),document.fonts.load('800 40px Figtree','Łóżko')]).then(([a,b,c])=>{krowaI=a;maskaI=b;krowkaI=c;rysuj();$('#krowa-img').hidden=true;$('#krowa').hidden=false});
 let czeka;function zmien(){if(!krowaI)return;cancelAnimationFrame(czeka);czeka=requestAnimationFrame(rysuj)}
 $('#kreator').onsubmit=e=>e.preventDefault();
@@ -85,5 +85,11 @@ licz();
 
 /* okazje */
 const zk=$$('[role=tab]');zk.forEach((b,i)=>{b.onclick=()=>zk.forEach((z,j)=>{z.setAttribute('aria-selected',i===j);z.tabIndex=i===j?0:-1;$('#'+z.getAttribute('aria-controls')).hidden=i!==j});b.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=zk[(i+d+zk.length)%zk.length];n.click();n.focus()}}});
-/* smaki na telefonie */
-$('#wszystkie').onclick=e=>{$('#siatka').classList.add('cala');e.target.hidden=true};
+/* wybór smaku */
+function smak(){const r=$('[name=smak]:checked'),k=r.parentNode,m=r.value==='mleczna',kg=m?5:43,c=m?55:65,n=k.querySelector('b').textContent,src=`img/d-${r.value}.webp`;
+  $('.wybor').style.setProperty('--t',k.style.getPropertyValue('--t'));$('#k-img').src=$('#p-img').src=src;$('#k-n').textContent=$('#p-n').textContent=n;
+  $('#k-o').textContent=k.dataset.o;$('#k-s').textContent=k.dataset.s;$('#k-c').textContent=c+N+'zł brutto';$('#k-m').textContent=kg+N+'kg, ok.'+N+zl(kg*80)+N+'krówek';$('#k-r').textContent=zl(kg*c)+N+'zł brutto';$('#p-c').textContent=`od${N}${kg}${N}kg, ${c}${N}zł za${N}kg`}
+$('#grupy').onchange=()=>{smak();const s=$('#k-scena');s.classList.remove('nowy');void s.offsetWidth;s.classList.add('nowy')};
+$('#grupy').onsubmit=e=>e.preventDefault();smak();
+/* pasek z wybranym smakiem na telefonie: widać go przy kaflach, znika przy karcie */
+const wid={},io=new IntersectionObserver(l=>{l.forEach(e=>wid[e.target.id]=e.isIntersecting);$('.pasek').classList.toggle('jest',wid.grupy&&!wid.karta)},{rootMargin:'-25% 0px -25% 0px'});io.observe($('#grupy'));io.observe($('#karta'));
